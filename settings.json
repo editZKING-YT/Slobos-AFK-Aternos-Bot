@@ -7,7 +7,7 @@
   },
   "server": {
     "ip": "shahwaiz.aternos.me",
-    "port": 56425,
+    "port": 25565,
     "version": "1.21.11",
     "try-creative": false
   },

@@ -989,6 +989,9 @@ app.post("/stop", (req, res) => {
   if (!botRunning) return res.json({ success: false, msg: "Already stopped" });
 
   botRunning = false;
+  clearBotTimeouts();
+  isReconnecting = false;
+  botState.connected = false;
 
   if (bot) {
     bot.end();
@@ -1368,13 +1371,17 @@ function createBot() {
 }
 
 function scheduleReconnect() {
-  clearBotTimeouts();
+  // Stopped from the dashboard: stay out until /start
+  if (!botRunning) return;
 
-  // FIX: don't stack reconnect if already waiting
+  // Don't stack reconnects. Return before clearing timers, otherwise the
+  // pending rejoin is cancelled and the bot never comes back.
   if (isReconnecting) {
     addLog("[Bot] Reconnect already scheduled, skipping duplicate.");
     return;
   }
+
+  clearBotTimeouts();
 
   isReconnecting = true;
   botState.reconnectAttempts++;
